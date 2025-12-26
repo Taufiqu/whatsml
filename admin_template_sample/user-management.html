@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management | Bulk Sender Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --warning: #ff9e00;
+            --dark: #212529;
+            --light: #f8f9fa;
+            --header-height: 70px;
+            --nav-height: 60px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fb;
+            color: #333;
+            min-height: 100vh;
+        }
+        
+        /* Top Header */
+        .top-header {
+            background: white;
+            height: var(--header-height);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo i {
+            font-size: 28px;
+        }
+        
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .notification-btn {
+            position: relative;
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: #6c757d;
+            cursor: pointer;
+            padding: 8px;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: var(--danger);
+            color: white;
+            font-size: 10px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 16px;
+        }
+        
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .user-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .user-role {
+            font-size: 12px;
+            color: #6c757d;
+        }
+        
+        /* Horizontal Navigation */
+        .horizontal-nav {
+            background: linear-gradient(90deg, #1a1d29 0%, #2d3246 100%);
+            height: var(--nav-height);
+            position: fixed;
+            top: var(--header-height);
+            left: 0;
+            right: 0;
+            z-index: 999;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .nav-container {
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 0 20px;
+            height: 100%;
+        }
+        
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            height: 100%;
+            overflow-x: auto;
+            gap: 2px;
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0 20px;
+            height: 100%;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            white-space: nowrap;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .nav-item:hover, .nav-item.active {
+            background: rgba(255,255,255,0.05);
+            color: white;
+            border-bottom-color: var(--primary);
+        }
+        
+        .nav-item i {
+            font-size: 16px;
+        }
+        
+        .nav-dropdown {
+            position: relative;
+        }
+        
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: white;
+            min-width: 220px;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            padding: 10px 0;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(10px);
+            transition: all 0.3s;
+            z-index: 1001;
+        }
+        
+        .nav-dropdown:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 20px;
+            color: #495057;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        
+        .dropdown-item:hover {
+            background: #f8f9fa;
+            color: var(--primary);
+        }
+        
+        .dropdown-item i {
+            width: 18px;
+            color: #6c757d;
+        }
+        
+        /* Main Content */
+        .main-content {
+            margin-top: calc(var(--header-height) + var(--nav-height));
+            padding: 30px;
+        }
+        
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+        
+        .page-subtitle {
+            color: #6c757d;
+            font-size: 16px;
+            margin-top: 5px;
+        }
+        
+        .header-actions-right {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.2);
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            color: #6c757d;
+            border: 1px solid #dee2e6;
+        }
+        
+        .btn-outline:hover {
+            background-color: #f8f9fa;
+            color: var(--primary);
+        }
+        
+        .btn-success {
+            background-color: #34a853;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #2d9148;
+        }
+        
+        /* User Management Content */
+        .user-management-content {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 20px;
+        }
+        
+        .filters-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            height: fit-content;
+        }
+        
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--dark);
+        }
+        
+        .filter-group {
+            margin-bottom: 20px;
+        }
+        
+        .filter-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #495057;
+            font-size: 14px;
+        }
+        
+        .filter-select, .filter-input {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+            background-color: white;
+        }
+        
+        .filter-select:focus, .filter-input:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+        
+        .users-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        
+        .users-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        
+        .users-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .users-count {
+            background: #f8f9fa;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            color: #6c757d;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            border-radius: 8px;
+            border: 1px solid #eaeaea;
+        }
+        
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+        
+        .users-table th {
+            text-align: left;
+            padding: 16px;
+            font-weight: 600;
+            color: #495057;
+            background-color: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+            font-size: 14px;
+        }
+        
+        .users-table td {
+            padding: 16px;
+            border-bottom: 1px solid #e9ecef;
+            vertical-align: middle;
+        }
+        
+        .users-table tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .user-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .user-avatar-sm {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .user-info-sm {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .user-name-sm {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--dark);
+        }
+        
+        .user-email-sm {
+            font-size: 12px;
+            color: #6c757d;
+        }
+        
+        .role-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .role-admin {
+            background-color: #ffebee;
+            color: #f44336;
+        }
+        
+        .role-manager {
+            background-color: #e3f2fd;
+            color: #2196f3;
+        }
+        
+        .role-agent {
+            background-color: #e8f5e9;
+            color: #4caf50;
+        }
+        
+        .role-user {
+            background-color: #f3e5f5;
+            color: #9c27b0;
+        }
+        
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        
+        .status-active {
+            background-color: #34a853;
+        }
+        
+        .status-inactive {
+            background-color: #ea4335;
+        }
+        
+        .status-pending {
+            background-color: #ff9e00;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .action-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f8f9fa;
+            color: #6c757d;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .action-btn:hover {
+            background-color: #e9ecef;
+        }
+        
+        .btn-edit:hover {
+            color: var(--primary);
+        }
+        
+        .btn-delete:hover {
+            color: var(--danger);
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin-top: 24px;
+        }
+        
+        .page-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f8f9fa;
+            color: #495057;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+        
+        .page-btn.active {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .page-btn:hover:not(.active) {
+            background-color: #e9ecef;
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #6c757d;
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #495057;
+            font-size: 14px;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .modal-footer {
+            padding: 20px;
+            border-top: 1px solid #dee2e6;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .nav-menu {
+                overflow-x: auto;
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .user-management-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .filters-card {
+                position: sticky;
+                top: calc(var(--header-height) + var(--nav-height) + 20px);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 20px;
+            }
+            
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .users-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .top-header {
+                padding: 0 15px;
+            }
+            
+            .nav-container {
+                padding: 0 10px;
+            }
+            
+            .nav-item {
+                padding: 0 12px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Header -->
+    <header class="top-header">
+        <a href="#" class="logo">
+            <i class="fas fa-paper-plane"></i>
+            <span>BulkSender Pro</span>
+        </a>
+        
+        <div class="header-actions">
+            <button class="notification-btn">
+                <i class="fas fa-bell"></i>
+                <span class="notification-badge">3</span>
+            </button>
+            
+            <div class="user-profile">
+                <div class="user-avatar">AU</div>
+                <div class="user-info">
+                    <div class="user-name">Admin User</div>
+                    <div class="user-role">Super Administrator</div>
+                </div>
+                <i class="fas fa-chevron-down" style="color: #6c757d; font-size: 12px;"></i>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Horizontal Navigation -->
+    <nav class="horizontal-nav">
+        <div class="nav-container">
+            <div class="nav-menu">
+                <a href="https://xsender.turboconnect.top/admin_template_sample/dashboard.html" class="nav-item">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+                
+                <div class="nav-dropdown">
+                    <a href="https://xsender.turboconnect.top/admin_template_sample/user-management.html" class="nav-item active">
+                        <i class="fas fa-users"></i>
+                        <span>User Management</span>
+                        <i class="fas fa-chevron-down" style="font-size: 12px;"></i>
+                    </a>
+                    <div class="dropdown-menu">
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-list"></i>
+                            <span>All Users</span>
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-user-tag"></i>
+                            <span>User Roles</span>
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-history"></i>
+                            <span>User Activity</span>
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-shield-alt"></i>
+                            <span>Permissions</span>
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="nav-dropdown">
+                    <a href="#" class="nav-item">
+                        <i class="fas fa-user-friends"></i>
+                        <span>Customers</span>
+                        <i class="fas fa-chevron-down" style="font-size: 12px;"></i>
+                    </a>
+                    <div class="dropdown-menu">
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-list"></i>
+                            <span>Customer List</span>
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-credit-card"></i>
+                            <span>Subscriptions</span>
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-file-invoice-dollar"></i>
+                            <span>Billing</span>
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-headset"></i>
+                            <span>Support Tickets</span>
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="nav-dropdown">
+                    <a href="#" class="nav-item">
+                        <i class="fas fa-bullhorn"></i>
+                        <span>Campaigns</span>
+                        <i class="fas fa-chevron-down" style="font-size: 12px;"></i>
+                    </a>
+                    <div class="dropdown-menu">
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-list"></i>
+                            <span>All Campaigns</span>
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Campaign Analytics</span>
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-filter"></i>
+                            <span>Content Moderation</span>
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-layer-group"></i>
+                            <span>Templates</span>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Continue with same navigation structure as before -->
+                <div class="nav-dropdown">
+                    <a href="#" class="nav-item">
+                        <i class="fab fa-whatsapp"></i>
+                        <span>WhatsApp</span>
+                        <i class="fas fa-chevron-down" style="font-size: 12px;"></i>
+                    </a>
+                    <div class="dropdown-menu">
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-cog"></i>
+                            <span>API Management</span>
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Template Approval</span>
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-phone-alt"></i>
+                            <span>Number Management</span>
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-chart-bar"></i>
+                            <span>Usage Analytics</span>
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="nav-dropdown">
+                    <a href="#" class="nav-item">
+                        <i class="fas fa-envelope"></i>
+                        <span>Email</span>
+                        <i class="fas fa-chevron-down" style="font-size: 12px;"></i>
+                    </a>
+                    <div class="dropdown-menu">
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-server"></i>
+                            <span>SMTP Configuration</span>
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-globe"></i>
+                            <span>Domain Setup</span>
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span>Bounce Management</span>
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-chart-bar"></i>
+                            <span>Email Analytics</span>
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="nav-dropdown">
+                    <a href="#" class="nav-item">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Analytics</span>
+                        <i class="fas fa-chevron-down" style="font-size: 12px;"></i>
+                    </a>
+                    <div class="dropdown-menu">
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-chart-pie"></i>
+                            <span>Platform Analytics</span>
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-money-bill-wave"></i>
+                            <span>Financial Reports</span>
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-users"></i>
+                            <span>User Reports</span>
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-file-export"></i>
+                            <span>Export Tools</span>
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="nav-dropdown">
+                    <a href="#" class="nav-item">
+                        <i class="fas fa-cog"></i>
+                        <span>Settings</span>
+                        <i class="fas fa-chevron-down" style="font-size: 12px;"></i>
+                    </a>
+                    <div class="dropdown-menu">
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-sliders-h"></i>
+                            <span>General Settings</span>
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-shield-alt"></i>
+                            <span>Security</span>
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-bell"></i>
+                            <span>Notifications</span>
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-plug"></i>
+                            <span>Integrations</span>
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="nav-dropdown">
+                    <a href="#" class="nav-item">
+                        <i class="fas fa-tools"></i>
+                        <span>System</span>
+                        <i class="fas fa-chevron-down" style="font-size: 12px;"></i>
+                    </a>
+                    <div class="dropdown-menu">
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-clipboard-list"></i>
+                            <span>Logs</span>
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-hdd"></i>
+                            <span>Backup</span>
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-wrench"></i>
+                            <span>Maintenance</span>
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-code"></i>
+                            <span>API Management</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">User Management</h1>
+                <div class="page-subtitle">Manage platform users, roles, and permissions</div>
+            </div>
+            <div class="header-actions-right">
+                <button class="btn btn-outline">
+                    <i class="fas fa-download"></i>
+                    Export Users
+                </button>
+                <button class="btn btn-primary" onclick="openAddUserModal()">
+                    <i class="fas fa-user-plus"></i>
+                    Add New User
+                </button>
+            </div>
+        </div>
+        
+        <!-- User Management Content -->
+        <div class="user-management-content">
+            <!-- Filters Card -->
+            <div class="filters-card">
+                <h3 class="card-title">Filter Users</h3>
+                
+                <div class="filter-group">
+                    <label class="filter-label">Search</label>
+                    <input type="text" class="filter-input" placeholder="Search by name or email...">
+                </div>
+                
+                <div class="filter-group">
+                    <label class="filter-label">Role</label>
+                    <select class="filter-select">
+                        <option value="">All Roles</option>
+                        <option value="admin">Administrator</option>
+                        <option value="manager">Manager</option>
+                        <option value="agent">Agent</option>
+                        <option value="user">User</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label class="filter-label">Status</label>
+                    <select class="filter-select">
+                        <option value="">All Status</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                        <option value="pending">Pending</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label class="filter-label">Registration Date</label>
+                    <select class="filter-select">
+                        <option value="">All Time</option>
+                        <option value="today">Today</option>
+                        <option value="week">This Week</option>
+                        <option value="month">This Month</option>
+                        <option value="quarter">This Quarter</option>
+                    </select>
+                </div>
+                
+                <div class="filter-actions">
+                    <button class="btn btn-outline" style="flex: 1;">
+                        <i class="fas fa-filter"></i>
+                        Apply Filters
+                    </button>
+                    <button class="btn" style="flex: 1; background-color: #f8f9fa; color: #6c757d;">
+                        <i class="fas fa-redo"></i>
+                        Reset
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Users List Card -->
+            <div class="users-card">
+                <div class="users-header">
+                    <div>
+                        <h3 class="users-title">All Users</h3>
+                        <div class="users-count">Showing 1-10 of 248 users</div>
+                    </div>
+                    <div class="bulk-actions">
+                        <select class="filter-select" style="width: auto;">
+                            <option>Bulk Actions</option>
+                            <option>Activate Selected</option>
+                            <option>Deactivate Selected</option>
+                            <option>Delete Selected</option>
+                        </select>
+                        <button class="btn btn-success">
+                            <i class="fas fa-check"></i>
+                            Apply
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <table class="users-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 40px;">
+                                    <input type="checkbox">
+                                </th>
+                                <th>User</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Last Login</th>
+                                <th>Registered</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <input type="checkbox">
+                                </td>
+                                <td>
+                                    <div class="user-cell">
+                                        <div class="user-avatar-sm">JD</div>
+                                        <div class="user-info-sm">
+                                            <div class="user-name-sm">John Doe</div>
+                                            <div class="user-email-sm">john.doe@company.com</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="role-badge role-admin">Administrator</span>
+                                </td>
+                                <td>
+                                    <div class="status-indicator">
+                                        <div class="status-dot status-active"></div>
+                                        <span>Active</span>
+                                    </div>
+                                </td>
+                                <td>2 hours ago</td>
+                                <td>Jan 15, 2024</td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="action-btn btn-edit" onclick="openEditUserModal()">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="action-btn btn-delete">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <input type="checkbox">
+                                </td>
+                                <td>
+                                    <div class="user-cell">
+                                        <div class="user-avatar-sm" style="background: linear-gradient(135deg, #2196f3, #0d47a1);">SM</div>
+                                        <div class="user-info-sm">
+                                            <div class="user-name-sm">Sarah Miller</div>
+                                            <div class="user-email-sm">sarah.m@company.com</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="role-badge role-manager">Manager</span>
+                                </td>
+                                <td>
+                                    <div class="status-indicator">
+                                        <div class="status-dot status-active"></div>
+                                        <span>Active</span>
+                                    </div>
+                                </td>
+                                <td>1 day ago</td>
+                                <td>Feb 10, 2024</td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="action-btn btn-edit">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="action-btn btn-delete">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <input type="checkbox">
+                                </td>
+                                <td>
+                                    <div class="user-cell">
+                                        <div class="user-avatar-sm" style="background: linear-gradient(135deg, #4caf50, #2e7d32);">RT</div>
+                                        <div class="user-info-sm">
+                                            <div class="user-name-sm">Robert Taylor</div>
+                                            <div class="user-email-sm">robert.t@client.com</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="role-badge role-agent">Agent</span>
+                                </td>
+                                <td>
+                                    <div class="status-indicator">
+                                        <div class="status-dot status-inactive"></div>
+                                        <span>Inactive</span>
+                                    </div>
+                                </td>
+                                <td>5 days ago</td>
+                                <td>Mar 05, 2024</td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="action-btn btn-edit">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="action-btn btn-delete">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <input type="checkbox">
+                                </td>
+                                <td>
+                                    <div class="user-cell">
+                                        <div class="user-avatar-sm" style="background: linear-gradient(135deg, #9c27b0, #6a1b9a);">AW</div>
+                                        <div class="user-info-sm">
+                                            <div class="user-name-sm">Alice Wilson</div>
+                                            <div class="user-email-sm">alice.w@client.com</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="role-badge role-user">User</span>
+                                </td>
+                                <td>
+                                    <div class="status-indicator">
+                                        <div class="status-dot status-pending"></div>
+                                        <span>Pending</span>
+                                    </div>
+                                </td>
+                                <td>Never</td>
+                                <td>Today</td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="action-btn btn-edit">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="action-btn btn-delete">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <!-- Additional rows would continue here -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Pagination -->
+                <div class="pagination">
+                    <button class="page-btn">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <button class="page-btn active">1</button>
+                    <button class="page-btn">2</button>
+                    <button class="page-btn">3</button>
+                    <button class="page-btn">4</button>
+                    <button class="page-btn">5</button>
+                    <button class="page-btn">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Add User Modal -->
+    <div id="addUserModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Add New User</h3>
+                <button class="modal-close" onclick="closeAddUserModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">First Name</label>
+                        <input type="text" class="form-control" placeholder="Enter first name">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Last Name</label>
+                        <input type="text" class="form-control" placeholder="Enter last name">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" class="form-control" placeholder="Enter email address">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Role</label>
+                        <select class="form-control">
+                            <option value="user">User</option>
+                            <option value="agent">Agent</option>
+                            <option value="manager">Manager</option>
+                            <option value="admin">Administrator</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Status</label>
+                        <select class="form-control">
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                            <option value="pending">Pending</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-control" placeholder="Enter password">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Confirm Password</label>
+                        <input type="password" class="form-control" placeholder="Confirm password">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Permissions</label>
+                    <div style="border: 1px solid #dee2e6; border-radius: 8px; padding: 15px;">
+                        <div style="display: flex; flex-wrap: wrap; gap: 15px;">
+                            <label style="display: flex; align-items: center; gap: 8px;">
+                                <input type="checkbox">
+                                <span>Manage Users</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 8px;">
+                                <input type="checkbox">
+                                <span>Create Campaigns</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 8px;">
+                                <input type="checkbox">
+                                <span>View Reports</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 8px;">
+                                <input type="checkbox">
+                                <span>Manage Templates</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeAddUserModal()">Cancel</button>
+                <button class="btn btn-primary">Create User</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Edit User Modal -->
+    <div id="editUserModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Edit User</h3>
+                <button class="modal-close" onclick="closeEditUserModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- Similar form structure as Add User Modal -->
+                <p>Edit user form would go here...</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeEditUserModal()">Cancel</button>
+                <button class="btn btn-primary">Save Changes</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Modal functions
+        function openAddUserModal() {
+            document.getElementById('addUserModal').style.display = 'flex';
+        }
+        
+        function closeAddUserModal() {
+            document.getElementById('addUserModal').style.display = 'none';
+        }
+        
+        function openEditUserModal() {
+            document.getElementById('editUserModal').style.display = 'flex';
+        }
+        
+        function closeEditUserModal() {
+            document.getElementById('editUserModal').style.display = 'none';
+        }
+        
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            const addModal = document.getElementById('addUserModal');
+            const editModal = document.getElementById('editUserModal');
+            
+            if (event.target == addModal) {
+                addModal.style.display = 'none';
+            }
+            if (event.target == editModal) {
+                editModal.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
